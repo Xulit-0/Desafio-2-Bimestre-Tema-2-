@@ -245,10 +245,7 @@ TIPOS_USUARIO = ("estudante", "professor", "funcionário")
 
 def alterar_livro(livros):
     """Atualiza os dados do livro, preservando seu código e os empréstimos ativos."""
-    livro = buscar_por_codigo(livros, input("Código do livro: ").strip())
-    if livro is None:
-        print("Livro não encontrado.")
-        return
+    livro = ler_cadastro_existente(livros, "livro")
 
     titulo = ler_texto_obrigatorio("Novo título: ")
     autor = ler_texto_obrigatorio("Novo autor: ")
@@ -262,10 +259,7 @@ def alterar_livro(livros):
 
 def alterar_usuario(usuarios):
     """Atualiza nome, tipo e vínculo, preservando código e contador."""
-    usuario = buscar_por_codigo(usuarios, input("Código do usuário: ").strip())
-    if usuario is None:
-        print("Usuário não encontrado.")
-        return
+    usuario = ler_cadastro_existente(usuarios, "usuário")
 
     nome = ler_nome_usuario("Novo nome: ")
     tipo = ler_tipo_usuario("Novo tipo (estudante, professor ou funcionário): ")
@@ -276,14 +270,16 @@ def alterar_usuario(usuarios):
 
 def excluir_cadastro(registros, emprestimos, campo, rotulo):
     """Remove um cadastro após confirmação, se não houver empréstimo ativo."""
-    registro = buscar_por_codigo(registros, input(f"Código do {rotulo}: ").strip())
-    if registro is None:
-        print(f"Código de {rotulo} não encontrado.")
-        return
+    registro = ler_cadastro_existente(registros, rotulo)
     if any(e["ativo"] and e[campo] is registro for e in emprestimos):
         print(f"Não é possível excluir {rotulo} com empréstimo ativo.")
         return
-    if input("Confirma a exclusão? (s/n): ").strip().lower() != "s":
+    resposta = ler_texto_obrigatorio(
+        "Confirma a exclusão? (s/n): ",
+        lambda valor: valor.lower() in ("s", "n"),
+        "Resposta inválida. Digite s para confirmar ou n para cancelar.",
+    )
+    if resposta.lower() == "n":
         print("Exclusão cancelada.")
         return
     registros.remove(registro)

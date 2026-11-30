@@ -312,6 +312,9 @@ def mostrar_matriz(usuarios, livros, emprestimos):
         print("Cadastre pelo menos um usuário e um livro para exibir a matriz.")
         return
 
+    print("\nMATRIZ DE MOVIMENTAÇÃO")
+    print("Linhas: códigos dos usuários. Colunas: códigos dos livros.")
+    print("Cada célula conta empréstimos realizados, incluindo os devolvidos.")
     totais_colunas = [0] * len(colunas)
     largura = max(8, max(len(codigo) for codigo in linhas + colunas), len(str(len(emprestimos))))
     print(" | ".join(campo.rjust(largura) for campo in ["Usuário", *colunas, "Total"]))
@@ -532,6 +535,7 @@ def main():
                     aviso_menu = excluir_cadastro(usuarios, emprestimos, "usuario", "usuário")
                 case "13":
                     mostrar_matriz(usuarios, livros, emprestimos)
+                    input("\nPressione Enter para voltar ao menu...")
                 case "14":
                     analise_estatistica(livros, usuarios, emprestimos)
                 case "15":

@@ -382,6 +382,8 @@ def mostrar_ranking(livros, emprestimos):
     if not ranking:
         print("Nenhum livro cadastrado.")
         return
+    print("\nRANKING DE LIVROS MAIS EMPRESTADOS")
+    print("Posição | Código | Título | Autor | Empréstimos realizados")
     for posicao, (livro, quantidade) in enumerate(ranking, start=1):
         print(f'{posicao}. {livro["codigo"]} | {livro["titulo"]} | {livro["autor"]} | {quantidade} empréstimo(s)')
 
@@ -542,6 +544,7 @@ def main():
                     input("\nPressione Enter para voltar ao menu...")
                 case "15":
                     mostrar_ranking(livros, emprestimos)
+                    input("\nPressione Enter para voltar ao menu...")
                 case "16":
                     consultar_livro(livros, recursiva=True)
                 case "17":

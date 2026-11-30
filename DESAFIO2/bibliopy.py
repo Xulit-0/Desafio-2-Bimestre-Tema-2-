@@ -449,8 +449,10 @@ def main():
                 cadastrar_usuario(usuarios)
             case "3":
                 listar_livros(livros)
+                input("\nPressione Enter para voltar ao menu...")
             case "4":
                 listar_usuarios(usuarios)
+                input("\nPressione Enter para voltar ao menu...")
             case "5":
                 realizar_emprestimo(livros, usuarios, emprestimos)
             case "6":

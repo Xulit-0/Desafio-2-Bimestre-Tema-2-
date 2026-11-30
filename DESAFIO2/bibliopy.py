@@ -1,6 +1,10 @@
 def ler_codigo_novo(registros, rotulo):
-    """Lê o código de cadastro e retorna None se ele já estiver em uso."""
+    """Lê o código de cadastro e retorna None se ele for inválido ou estiver em uso."""
     codigo = input(f"Código do {rotulo}: ").strip()
+    if not codigo.isascii() or not codigo.isdecimal():
+        print("Código inválido: digite apenas algarismos de 0 a 9. Tente novamente.")
+        input("Pressione Enter para voltar ao menu...")
+        return None
     if buscar_por_codigo(registros, codigo) is not None:
         print(f"Dados inválidos: o código {codigo} já está cadastrado. Use um código diferente e tente novamente.")
         input("Pressione Enter para voltar ao menu...")
@@ -25,11 +29,13 @@ def cadastrar_livro(livros):
         total = int(input("Quantidade total de exemplares: "))
     except ValueError:
         print("Digite um número inteiro para a quantidade.")
+        input("Pressione Enter para voltar ao menu...")
     else:
         if not all(livro.values()):
             print("Preencha todos os campos do livro.")
         elif total <= 0:
             print("A quantidade precisa ser maior que zero.")
+            input("Pressione Enter para voltar ao menu...")
         else:
             livro["total"] = total
             livro["disponiveis"] = total
@@ -203,6 +209,7 @@ def alterar_livro(livros):
         total = int(input("Nova quantidade total: "))
     except ValueError:
         print("Digite um número inteiro para a quantidade.")
+        input("Pressione Enter para voltar ao menu...")
         return
 
     emprestados = livro["total"] - livro["disponiveis"]
@@ -210,6 +217,7 @@ def alterar_livro(livros):
         print("Preencha todos os campos do livro.")
     elif total <= 0 or total < emprestados:
         print("A quantidade deve ser positiva e cobrir os exemplares emprestados.")
+        input("Pressione Enter para voltar ao menu...")
     else:
         livro.update(titulo=titulo, autor=autor, categoria=categoria,
                      total=total, disponiveis=total - emprestados)

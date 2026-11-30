@@ -1,23 +1,36 @@
 def ler_codigo_novo(registros, rotulo):
-    """Lê o código de cadastro e retorna None se ele for inválido ou estiver em uso."""
-    codigo = input(f"Código do {rotulo}: ").strip()
-    if not codigo.isascii() or not codigo.isdecimal():
-        print("Código inválido: digite apenas algarismos de 0 a 9. Tente novamente.")
-        input("Pressione Enter para voltar ao menu...")
-        return None
-    if buscar_por_codigo(registros, codigo) is not None:
-        print(f"Dados inválidos: o código {codigo} já está cadastrado. Use um código diferente e tente novamente.")
-        input("Pressione Enter para voltar ao menu...")
-        return None
-    return codigo
+    """Repete a leitura até receber um código numérico ainda disponível."""
+    while True:
+        codigo = input(f"Código do {rotulo}: ").strip()
+        if not codigo.isascii() or not codigo.isdecimal():
+            print("Código inválido: digite apenas algarismos de 0 a 9. Tente novamente.")
+        elif buscar_por_codigo(registros, codigo) is not None:
+            print(f"Dados inválidos: o código {codigo} já está cadastrado. Use um código diferente e tente novamente.")
+        else:
+            return codigo
+
+
+def ler_total_exemplares(pergunta, minimo=1):
+    """Repete a pergunta até receber um inteiro igual ou superior ao mínimo."""
+    while True:
+        try:
+            total = int(input(pergunta))
+        except ValueError:
+            print("Digite um número inteiro para a quantidade. Tente novamente.")
+            continue
+
+        if total >= minimo:
+            return total
+        if minimo == 1:
+            print("A quantidade precisa ser maior que zero. Tente novamente.")
+        else:
+            print(f"Já há {minimo} exemplares emprestados. Digite {minimo} ou mais.")
 
 
 def cadastrar_livro(livros):
     """Lê, valida e acrescenta um livro ao catálogo."""
     print("Você escolheu cadastrar livro")
     codigo = ler_codigo_novo(livros, "livro")
-    if codigo is None:
-        return
 
     livro = {
         "codigo": codigo,
@@ -25,30 +38,21 @@ def cadastrar_livro(livros):
         "autor": input("Nome do autor: ").strip(),
         "categoria": input("Categoria: ").strip(),
     }
-    try:
-        total = int(input("Quantidade total de exemplares: "))
-    except ValueError:
-        print("Digite um número inteiro para a quantidade.")
-        input("Pressione Enter para voltar ao menu...")
-    else:
-        if not all(livro.values()):
-            print("Preencha todos os campos do livro.")
-        elif total <= 0:
-            print("A quantidade precisa ser maior que zero.")
-            input("Pressione Enter para voltar ao menu...")
-        else:
-            livro["total"] = total
-            livro["disponiveis"] = total
-            livros.append(livro)
-            print(f'{livro["titulo"]} cadastrado com {total} exemplar(es).')
+    if not all(livro.values()):
+        print("Preencha todos os campos do livro.")
+        return
+
+    total = ler_total_exemplares("Quantidade total de exemplares: ")
+    livro["total"] = total
+    livro["disponiveis"] = total
+    livros.append(livro)
+    print(f'{livro["titulo"]} cadastrado com {total} exemplar(es).')
 
 
 def cadastrar_usuario(usuarios):
     """Lê, valida e acrescenta um usuário à lista."""
     print("Você escolheu cadastrar usuário")
     codigo = ler_codigo_novo(usuarios, "usuário")
-    if codigo is None:
-        return
 
     usuario = {
         "codigo": codigo,
@@ -205,23 +209,15 @@ def alterar_livro(livros):
     titulo = input("Novo título: ").strip()
     autor = input("Novo autor: ").strip()
     categoria = input("Nova categoria: ").strip()
-    try:
-        total = int(input("Nova quantidade total: "))
-    except ValueError:
-        print("Digite um número inteiro para a quantidade.")
-        input("Pressione Enter para voltar ao menu...")
+    if not all((titulo, autor, categoria)):
+        print("Preencha todos os campos do livro.")
         return
 
     emprestados = livro["total"] - livro["disponiveis"]
-    if not all((titulo, autor, categoria)):
-        print("Preencha todos os campos do livro.")
-    elif total <= 0 or total < emprestados:
-        print("A quantidade deve ser positiva e cobrir os exemplares emprestados.")
-        input("Pressione Enter para voltar ao menu...")
-    else:
-        livro.update(titulo=titulo, autor=autor, categoria=categoria,
-                     total=total, disponiveis=total - emprestados)
-        print("Livro alterado.")
+    total = ler_total_exemplares("Nova quantidade total: ", max(1, emprestados))
+    livro.update(titulo=titulo, autor=autor, categoria=categoria,
+                 total=total, disponiveis=total - emprestados)
+    print("Livro alterado.")
 
 
 def alterar_usuario(usuarios):

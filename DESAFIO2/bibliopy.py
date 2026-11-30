@@ -17,7 +17,8 @@ def cadastrar_livro(livros):
         elif total <= 0:
             print("A quantidade precisa ser maior que zero.")
         elif any(item["codigo"] == livro["codigo"] for item in livros):
-            print("Esse código já está cadastrado.")
+            print("Dados inválidos: esse código já está cadastrado. Use um código diferente e tente novamente.")
+            input("Pressione Enter para voltar ao menu...")
         else:
             livro["total"] = total
             livro["disponiveis"] = total
@@ -38,7 +39,8 @@ def cadastrar_usuario(usuarios):
     if not all(usuario.values()):
         print("Preencha todos os campos do usuário.")
     elif any(cadastrado["codigo"] == usuario["codigo"] for cadastrado in usuarios):
-        print("Esse código de usuário já está cadastrado.")
+        print("Dados inválidos: esse código já está cadastrado. Use um código diferente e tente novamente.")
+        input("Pressione Enter para voltar ao menu...")
     elif usuario["tipo"] not in TIPOS_USUARIO:
         print("Escolha estudante, professor ou funcionário.")
     else:

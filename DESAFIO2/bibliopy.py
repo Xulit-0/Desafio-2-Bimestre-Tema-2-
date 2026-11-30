@@ -1,3 +1,12 @@
+def ler_texto_obrigatorio(pergunta):
+    """Pede novamente o mesmo campo até receber um texto preenchido."""
+    while True:
+        texto = input(pergunta).strip()
+        if texto:
+            return texto
+        print("Campo obrigatório. Preencha o campo e tente novamente.")
+
+
 def ler_codigo_novo(registros, rotulo):
     """Repete a leitura até receber um código numérico ainda disponível."""
     while True:
@@ -34,14 +43,10 @@ def cadastrar_livro(livros):
 
     livro = {
         "codigo": codigo,
-        "titulo": input("Título do livro: ").strip(),
-        "autor": input("Nome do autor: ").strip(),
-        "categoria": input("Categoria: ").strip(),
+        "titulo": ler_texto_obrigatorio("Título do livro: "),
+        "autor": ler_texto_obrigatorio("Nome do autor: "),
+        "categoria": ler_texto_obrigatorio("Categoria: "),
     }
-    if not all(livro.values()):
-        print("Preencha todos os campos do livro.")
-        return
-
     total = ler_total_exemplares("Quantidade total de exemplares: ")
     livro["total"] = total
     livro["disponiveis"] = total
@@ -56,14 +61,12 @@ def cadastrar_usuario(usuarios):
 
     usuario = {
         "codigo": codigo,
-        "nome": input("Nome completo: ").strip(),
-        "tipo": input("Tipo (estudante, professor ou funcionário): ").strip().lower(),
-        "curso_setor": input("Curso ou setor: ").strip(),
+        "nome": ler_texto_obrigatorio("Nome completo: "),
+        "tipo": ler_texto_obrigatorio("Tipo (estudante, professor ou funcionário): ").lower(),
+        "curso_setor": ler_texto_obrigatorio("Curso ou setor: "),
     }
 
-    if not all(usuario.values()):
-        print("Preencha todos os campos do usuário.")
-    elif usuario["tipo"] not in TIPOS_USUARIO:
+    if usuario["tipo"] not in TIPOS_USUARIO:
         print("Escolha estudante, professor ou funcionário.")
     else:
         usuario["emprestimos"] = 0
@@ -206,13 +209,9 @@ def alterar_livro(livros):
         print("Livro não encontrado.")
         return
 
-    titulo = input("Novo título: ").strip()
-    autor = input("Novo autor: ").strip()
-    categoria = input("Nova categoria: ").strip()
-    if not all((titulo, autor, categoria)):
-        print("Preencha todos os campos do livro.")
-        return
-
+    titulo = ler_texto_obrigatorio("Novo título: ")
+    autor = ler_texto_obrigatorio("Novo autor: ")
+    categoria = ler_texto_obrigatorio("Nova categoria: ")
     emprestados = livro["total"] - livro["disponiveis"]
     total = ler_total_exemplares("Nova quantidade total: ", max(1, emprestados))
     livro.update(titulo=titulo, autor=autor, categoria=categoria,
@@ -227,12 +226,10 @@ def alterar_usuario(usuarios):
         print("Usuário não encontrado.")
         return
 
-    nome = input("Novo nome: ").strip()
-    tipo = input("Novo tipo (estudante, professor ou funcionário): ").strip().lower()
-    curso_setor = input("Novo curso ou setor: ").strip()
-    if not all((nome, tipo, curso_setor)):
-        print("Preencha todos os campos do usuário.")
-    elif tipo not in TIPOS_USUARIO:
+    nome = ler_texto_obrigatorio("Novo nome: ")
+    tipo = ler_texto_obrigatorio("Novo tipo (estudante, professor ou funcionário): ").lower()
+    curso_setor = ler_texto_obrigatorio("Novo curso ou setor: ")
+    if tipo not in TIPOS_USUARIO:
         print("Escolha estudante, professor ou funcionário.")
     else:
         usuario.update(nome=nome, tipo=tipo, curso_setor=curso_setor)

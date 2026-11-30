@@ -1,8 +1,22 @@
+def ler_codigo_novo(registros, rotulo):
+    """Lê o código de cadastro e retorna None se ele já estiver em uso."""
+    codigo = input(f"Código do {rotulo}: ").strip()
+    if buscar_por_codigo(registros, codigo) is not None:
+        print(f"Dados inválidos: o código {codigo} já está cadastrado. Use um código diferente e tente novamente.")
+        input("Pressione Enter para voltar ao menu...")
+        return None
+    return codigo
+
+
 def cadastrar_livro(livros):
     """Lê, valida e acrescenta um livro ao catálogo."""
     print("Você escolheu cadastrar livro")
+    codigo = ler_codigo_novo(livros, "livro")
+    if codigo is None:
+        return
+
     livro = {
-        "codigo": input("Código do livro: ").strip(),
+        "codigo": codigo,
         "titulo": input("Título do livro: ").strip(),
         "autor": input("Nome do autor: ").strip(),
         "categoria": input("Categoria: ").strip(),
@@ -16,9 +30,6 @@ def cadastrar_livro(livros):
             print("Preencha todos os campos do livro.")
         elif total <= 0:
             print("A quantidade precisa ser maior que zero.")
-        elif any(item["codigo"] == livro["codigo"] for item in livros):
-            print("Dados inválidos: esse código já está cadastrado. Use um código diferente e tente novamente.")
-            input("Pressione Enter para voltar ao menu...")
         else:
             livro["total"] = total
             livro["disponiveis"] = total
@@ -29,8 +40,12 @@ def cadastrar_livro(livros):
 def cadastrar_usuario(usuarios):
     """Lê, valida e acrescenta um usuário à lista."""
     print("Você escolheu cadastrar usuário")
+    codigo = ler_codigo_novo(usuarios, "usuário")
+    if codigo is None:
+        return
+
     usuario = {
-        "codigo": input("Código do usuário: ").strip(),
+        "codigo": codigo,
         "nome": input("Nome completo: ").strip(),
         "tipo": input("Tipo (estudante, professor ou funcionário): ").strip().lower(),
         "curso_setor": input("Curso ou setor: ").strip(),
@@ -38,9 +53,6 @@ def cadastrar_usuario(usuarios):
 
     if not all(usuario.values()):
         print("Preencha todos os campos do usuário.")
-    elif any(cadastrado["codigo"] == usuario["codigo"] for cadastrado in usuarios):
-        print("Dados inválidos: esse código já está cadastrado. Use um código diferente e tente novamente.")
-        input("Pressione Enter para voltar ao menu...")
     elif usuario["tipo"] not in TIPOS_USUARIO:
         print("Escolha estudante, professor ou funcionário.")
     else:

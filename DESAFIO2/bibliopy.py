@@ -446,6 +446,7 @@ def relatorio_consolidado(livros, usuarios, emprestimos):
             categorias[categoria] = [livro["categoria"], 0]
         categorias[categoria][1] += 1
 
+    print("\nRELATÓRIO CONSOLIDADO DA BIBLIOTECA")
     print(f"Livros cadastrados: {len(livros)}")
     print(f"Usuários cadastrados: {len(usuarios)}")
     print(f"Total de empréstimos realizados: {len(emprestimos)}")
@@ -546,6 +547,7 @@ def main():
                     mostrar_soma_recursiva(emprestimos)
                 case "18":
                     relatorio_consolidado(livros, usuarios, emprestimos)
+                    input("\nPressione Enter para voltar ao menu...")
                 case "0":
                     print("Fim do programa!")
                     break

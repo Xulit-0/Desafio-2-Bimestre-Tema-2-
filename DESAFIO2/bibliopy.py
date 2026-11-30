@@ -415,6 +415,7 @@ def analise_estatistica(livros, usuarios, emprestimos):
     total = sum(livro["total"] for livro in livros)
     disponiveis = sum(livro["disponiveis"] for livro in livros)
     maior, menor, usuario = destaques(livros, usuarios, emprestimos)
+    print("\nANÁLISE ESTATÍSTICA DA BIBLIOTECA")
     if not emprestimos:
         print("Nenhum empréstimo registrado.")
     print(f"Total de empréstimos realizados: {len(emprestimos)}")
@@ -538,6 +539,7 @@ def main():
                     input("\nPressione Enter para voltar ao menu...")
                 case "14":
                     analise_estatistica(livros, usuarios, emprestimos)
+                    input("\nPressione Enter para voltar ao menu...")
                 case "15":
                     mostrar_ranking(livros, emprestimos)
                 case "16":

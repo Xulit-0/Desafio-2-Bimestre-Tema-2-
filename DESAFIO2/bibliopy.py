@@ -178,24 +178,26 @@ def realizar_emprestimo(livros, usuarios, emprestimos):
     return f"Empréstimo registrado por {dias} dia(s)."
 
 
-def realizar_devolucao(emprestimos):
-    """Encerra o empréstimo ativo mais antigo que corresponde aos códigos."""
-    codigo_usuario = input("Código do usuário: ").strip()
-    codigo_livro = input("Código do livro: ").strip()
-
-    for emprestimo in emprestimos:
-        if (
-            emprestimo["ativo"]
-            and emprestimo["usuario"]["codigo"] == codigo_usuario
-            and emprestimo["livro"]["codigo"] == codigo_livro
-        ):
+def realizar_devolucao(usuarios, emprestimos):
+    """Encerra o empréstimo ativo mais antigo do usuário para o livro informado."""
+    usuario = ler_cadastro_existente(usuarios, "usuário")
+    tentativas = 0
+    while tentativas < LIMITE_TENTATIVAS:
+        tentativas += 1
+        codigo_livro = input("Código do livro: ").strip()
+        for emprestimo in emprestimos:
             livro = emprestimo["livro"]
-            livro["disponiveis"] += 1
-            emprestimo["ativo"] = False
-            print("Devolução registrada.")
-            return
+            if (
+                emprestimo["ativo"]
+                and emprestimo["usuario"] is usuario
+                and livro["codigo"] == codigo_livro
+            ):
+                livro["disponiveis"] += 1
+                emprestimo["ativo"] = False
+                return "Devolução registrada. Um exemplar voltou a ficar disponível."
 
-    print("Nenhum empréstimo ativo encontrado para esse usuário e livro.")
+        print("Nenhum empréstimo ativo encontrado para esse usuário e livro. Tente outro código de livro.")
+    raise LimiteDeTentativas
 
 
 def consultar_livro(livros, recursiva=False):
@@ -512,7 +514,7 @@ def main():
                 case "5":
                     aviso_menu = realizar_emprestimo(livros, usuarios, emprestimos)
                 case "6":
-                    realizar_devolucao(emprestimos)
+                    aviso_menu = realizar_devolucao(usuarios, emprestimos)
                 case "7":
                     consultar_livro(livros)
                     input("\nPressione Enter para voltar ao menu...")

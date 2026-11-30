@@ -232,6 +232,7 @@ def resumo_biblioteca(livros, usuarios, emprestimos):
         if emprestimo["ativo"]:
             ativos += 1
 
+    print("\nRESUMO GERAL DA BIBLIOTECA")
     print(f'Livros cadastrados: {len(livros)}')
     print(f'Usuários cadastrados: {len(usuarios)}')
     print(f'Empréstimos ativos: {ativos}')
@@ -520,6 +521,7 @@ def main():
                     input("\nPressione Enter para voltar ao menu...")
                 case "8":
                     resumo_biblioteca(livros, usuarios, emprestimos)
+                    input("\nPressione Enter para voltar ao menu...")
                 case "9":
                     alterar_livro(livros)
                 case "10":

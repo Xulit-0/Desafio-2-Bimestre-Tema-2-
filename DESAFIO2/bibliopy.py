@@ -145,7 +145,7 @@ def buscar_por_codigo(registros, codigo):
     return None
 
 
-def ler_cadastro_para_emprestimo(registros, rotulo):
+def ler_cadastro_existente(registros, rotulo):
     """Procura um código cadastrado em até três tentativas."""
     tentativas = 0
     while tentativas < LIMITE_TENTATIVAS:
@@ -160,8 +160,8 @@ def ler_cadastro_para_emprestimo(registros, rotulo):
 
 def realizar_emprestimo(livros, usuarios, emprestimos):
     """Registra a movimentação e devolve um aviso para o menu."""
-    usuario = ler_cadastro_para_emprestimo(usuarios, "usuário")
-    livro = ler_cadastro_para_emprestimo(livros, "livro")
+    usuario = ler_cadastro_existente(usuarios, "usuário")
+    livro = ler_cadastro_existente(livros, "livro")
     if livro["disponiveis"] == 0:
         return "Livro em falta: nenhum exemplar disponível para empréstimo."
 
@@ -200,11 +200,14 @@ def realizar_devolucao(emprestimos):
 
 def consultar_livro(livros, recursiva=False):
     """Exibe a ficha e a disponibilidade usando a busca escolhida."""
-    codigo = input("Código do livro: ").strip()
-    livro = buscar_livro_recursivo(livros, codigo) if recursiva else buscar_por_codigo(livros, codigo)
-    if livro is None:
-        print("Livro não encontrado.")
-        return
+    if recursiva:
+        codigo = input("Código do livro: ").strip()
+        livro = buscar_livro_recursivo(livros, codigo)
+        if livro is None:
+            print("Livro não encontrado.")
+            return
+    else:
+        livro = ler_cadastro_existente(livros, "livro")
 
     print(f'Código: {livro["codigo"]}')
     print(f'Título: {livro["titulo"]}')
@@ -512,6 +515,7 @@ def main():
                     realizar_devolucao(emprestimos)
                 case "7":
                     consultar_livro(livros)
+                    input("\nPressione Enter para voltar ao menu...")
                 case "8":
                     resumo_biblioteca(livros, usuarios, emprestimos)
                 case "9":

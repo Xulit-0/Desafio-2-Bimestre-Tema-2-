@@ -145,13 +145,13 @@ def buscar_por_codigo(registros, codigo):
     return None
 
 
-def ler_cadastro_existente(registros, rotulo, bloqueado=None, aviso=""):
+def ler_cadastro_existente(registros, rotulo, bloqueado=None, aviso="", *, buscar=buscar_por_codigo):
     """Procura um cadastro elegível em até três tentativas."""
     tentativas = 0
     while tentativas < LIMITE_TENTATIVAS:
         tentativas += 1
         codigo = input(f"Código do {rotulo}: ").strip()
-        registro = buscar_por_codigo(registros, codigo)
+        registro = buscar(registros, codigo)
         if registro is None:
             print(f"Código de {rotulo} inválido ou não cadastrado. Tente novamente.")
         elif bloqueado is not None and bloqueado(registro):
@@ -205,14 +205,8 @@ def realizar_devolucao(usuarios, emprestimos):
 
 def consultar_livro(livros, recursiva=False):
     """Exibe a ficha e a disponibilidade usando a busca escolhida."""
-    if recursiva:
-        codigo = input("Código do livro: ").strip()
-        livro = buscar_livro_recursivo(livros, codigo)
-        if livro is None:
-            print("Livro não encontrado.")
-            return
-    else:
-        livro = ler_cadastro_existente(livros, "livro")
+    buscar = buscar_livro_recursivo if recursiva else buscar_por_codigo
+    livro = ler_cadastro_existente(livros, "livro", buscar=buscar)
 
     print(f'Código: {livro["codigo"]}')
     print(f'Título: {livro["titulo"]}')
@@ -547,6 +541,7 @@ def main():
                     input("\nPressione Enter para voltar ao menu...")
                 case "16":
                     consultar_livro(livros, recursiva=True)
+                    input("\nPressione Enter para voltar ao menu...")
                 case "17":
                     mostrar_soma_recursiva(emprestimos)
                 case "18":

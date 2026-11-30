@@ -62,9 +62,25 @@ while True:
                 print(f'{usuario["nome"]} foi cadastrado com sucesso.')
 
         case "3":
-            print("Você escolheu listar livros")
+            if not livros:
+                print("Nenhum livro cadastrado.")
+            else:
+                for livro in livros:
+                    print(f'\nCódigo: {livro["codigo"]}')
+                    print(f'Título: {livro["titulo"]}')
+                    print(f'Autor: {livro["autor"]}')
+                    print(f'Categoria: {livro["categoria"]}')
+                    print(f'Total de exemplares: {livro["total"]}')
+                    print(f'Exemplares disponíveis: {livro["disponiveis"]}')
         case "4":
-            print("Você escolheu listar usuários")
+            if not usuarios:
+                print("Nenhum usuário cadastrado.")
+            else:
+                for usuario in usuarios:
+                    print(f'\nCódigo: {usuario["codigo"]}')
+                    print(f'Nome: {usuario["nome"]}')
+                    print(f'Tipo: {usuario["tipo"]}')
+                    print(f'Curso ou setor: {usuario["curso_setor"]}')
         case "5":
             print("Você escolheu realizar empréstimo")
         case "6":

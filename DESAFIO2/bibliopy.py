@@ -1,15 +1,28 @@
+LIMITE_TENTATIVAS = 3
+
+
+class LimiteDeTentativas(Exception):
+    """Sinaliza ao menu que a operação deve ser cancelada."""
+
+
 def ler_texto_obrigatorio(pergunta):
     """Pede novamente o mesmo campo até receber um texto preenchido."""
-    while True:
+    tentativas = 0
+    while tentativas < LIMITE_TENTATIVAS:
+        tentativas += 1
         texto = input(pergunta).strip()
         if texto:
             return texto
         print("Campo obrigatório. Preencha o campo e tente novamente.")
 
+    raise LimiteDeTentativas
+
 
 def ler_codigo_novo(registros, rotulo):
     """Repete a leitura até receber um código numérico ainda disponível."""
-    while True:
+    tentativas = 0
+    while tentativas < LIMITE_TENTATIVAS:
+        tentativas += 1
         codigo = input(f"Código do {rotulo}: ").strip()
         if not codigo.isascii() or not codigo.isdecimal():
             print("Código inválido: digite apenas algarismos de 0 a 9. Tente novamente.")
@@ -18,10 +31,14 @@ def ler_codigo_novo(registros, rotulo):
         else:
             return codigo
 
+    raise LimiteDeTentativas
+
 
 def ler_total_exemplares(pergunta, minimo=1):
     """Repete a pergunta até receber um inteiro igual ou superior ao mínimo."""
-    while True:
+    tentativas = 0
+    while tentativas < LIMITE_TENTATIVAS:
+        tentativas += 1
         try:
             total = int(input(pergunta))
         except ValueError:
@@ -34,6 +51,8 @@ def ler_total_exemplares(pergunta, minimo=1):
             print("A quantidade precisa ser maior que zero. Tente novamente.")
         else:
             print(f"Já há {minimo} exemplares emprestados. Digite {minimo} ou mais.")
+
+    raise LimiteDeTentativas
 
 
 def cadastrar_livro(livros):
@@ -432,6 +451,7 @@ def main():
     livros = []
     usuarios = []
     emprestimos = []
+    operacao_cancelada = False
 
     while True:
         print("BIBLIOPY | MENU PRINCIPAL \n"
@@ -455,52 +475,59 @@ def main():
         "18 - Gerar relatório consolidado\n"
         "0 - Encerrar aplicação")
 
+        if operacao_cancelada:
+            print("Erro: três tentativas inválidas. Operação cancelada. Você voltou ao menu principal.")
+            operacao_cancelada = False
+
         opcao = input("Qual das opções você deseja? ")
 
-        match opcao:
-            case "1":
-                cadastrar_livro(livros)
-            case "2":
-                cadastrar_usuario(usuarios)
-            case "3":
-                listar_livros(livros)
-                input("\nPressione Enter para voltar ao menu...")
-            case "4":
-                listar_usuarios(usuarios)
-                input("\nPressione Enter para voltar ao menu...")
-            case "5":
-                realizar_emprestimo(livros, usuarios, emprestimos)
-            case "6":
-                realizar_devolucao(emprestimos)
-            case "7":
-                consultar_livro(livros)
-            case "8":
-                resumo_biblioteca(livros, usuarios, emprestimos)
-            case "9":
-                alterar_livro(livros)
-            case "10":
-                alterar_usuario(usuarios)
-            case "11":
-                excluir_cadastro(livros, emprestimos, "livro", "livro")
-            case "12":
-                excluir_cadastro(usuarios, emprestimos, "usuario", "usuário")
-            case "13":
-                mostrar_matriz(usuarios, livros, emprestimos)
-            case "14":
-                analise_estatistica(livros, usuarios, emprestimos)
-            case "15":
-                mostrar_ranking(livros, emprestimos)
-            case "16":
-                consultar_livro(livros, recursiva=True)
-            case "17":
-                mostrar_soma_recursiva(emprestimos)
-            case "18":
-                relatorio_consolidado(livros, usuarios, emprestimos)
-            case "0":
-                print("Fim do programa!")
-                break
-            case _:
-                print("Opção inválida. Escolha de 0 a 18.")
+        try:
+            match opcao:
+                case "1":
+                    cadastrar_livro(livros)
+                case "2":
+                    cadastrar_usuario(usuarios)
+                case "3":
+                    listar_livros(livros)
+                    input("\nPressione Enter para voltar ao menu...")
+                case "4":
+                    listar_usuarios(usuarios)
+                    input("\nPressione Enter para voltar ao menu...")
+                case "5":
+                    realizar_emprestimo(livros, usuarios, emprestimos)
+                case "6":
+                    realizar_devolucao(emprestimos)
+                case "7":
+                    consultar_livro(livros)
+                case "8":
+                    resumo_biblioteca(livros, usuarios, emprestimos)
+                case "9":
+                    alterar_livro(livros)
+                case "10":
+                    alterar_usuario(usuarios)
+                case "11":
+                    excluir_cadastro(livros, emprestimos, "livro", "livro")
+                case "12":
+                    excluir_cadastro(usuarios, emprestimos, "usuario", "usuário")
+                case "13":
+                    mostrar_matriz(usuarios, livros, emprestimos)
+                case "14":
+                    analise_estatistica(livros, usuarios, emprestimos)
+                case "15":
+                    mostrar_ranking(livros, emprestimos)
+                case "16":
+                    consultar_livro(livros, recursiva=True)
+                case "17":
+                    mostrar_soma_recursiva(emprestimos)
+                case "18":
+                    relatorio_consolidado(livros, usuarios, emprestimos)
+                case "0":
+                    print("Fim do programa!")
+                    break
+                case _:
+                    print("Opção inválida. Escolha de 0 a 18.")
+        except LimiteDeTentativas:
+            operacao_cancelada = True
 
 
 if __name__ == "__main__":

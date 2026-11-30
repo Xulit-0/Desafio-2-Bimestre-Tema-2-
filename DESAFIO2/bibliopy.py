@@ -545,6 +545,7 @@ def main():
                     input("\nPressione Enter para voltar ao menu...")
                 case "17":
                     mostrar_soma_recursiva(emprestimos)
+                    input("\nPressione Enter para voltar ao menu...")
                 case "18":
                     relatorio_consolidado(livros, usuarios, emprestimos)
                     input("\nPressione Enter para voltar ao menu...")

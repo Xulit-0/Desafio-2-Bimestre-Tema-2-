@@ -145,16 +145,19 @@ def buscar_por_codigo(registros, codigo):
     return None
 
 
-def ler_cadastro_existente(registros, rotulo):
-    """Procura um código cadastrado em até três tentativas."""
+def ler_cadastro_existente(registros, rotulo, bloqueado=None, aviso=""):
+    """Procura um cadastro elegível em até três tentativas."""
     tentativas = 0
     while tentativas < LIMITE_TENTATIVAS:
         tentativas += 1
         codigo = input(f"Código do {rotulo}: ").strip()
         registro = buscar_por_codigo(registros, codigo)
-        if registro is not None:
+        if registro is None:
+            print(f"Código de {rotulo} inválido ou não cadastrado. Tente novamente.")
+        elif bloqueado is not None and bloqueado(registro):
+            print(aviso)
+        else:
             return registro
-        print(f"Código de {rotulo} inválido ou não cadastrado. Tente novamente.")
     raise LimiteDeTentativas
 
 
@@ -270,20 +273,21 @@ def alterar_usuario(usuarios):
 
 def excluir_cadastro(registros, emprestimos, campo, rotulo):
     """Remove um cadastro após confirmação, se não houver empréstimo ativo."""
-    registro = ler_cadastro_existente(registros, rotulo)
-    if any(e["ativo"] and e[campo] is registro for e in emprestimos):
-        print(f"Não é possível excluir {rotulo} com empréstimo ativo.")
-        return
+    registro = ler_cadastro_existente(
+        registros,
+        rotulo,
+        lambda cadastro: any(e["ativo"] and e[campo] is cadastro for e in emprestimos),
+        f"Não é possível excluir {rotulo} com empréstimo ativo. Tente outro código.",
+    )
     resposta = ler_texto_obrigatorio(
         "Confirma a exclusão? (s/n): ",
         lambda valor: valor.lower() in ("s", "n"),
         "Resposta inválida. Digite s para confirmar ou n para cancelar.",
     )
     if resposta.lower() == "n":
-        print("Exclusão cancelada.")
-        return
+        return "Exclusão cancelada."
     registros.remove(registro)
-    print(f"Cadastro de {rotulo} excluído.")
+    return f"Cadastro de {rotulo} excluído."
 
 
 def construir_matriz(usuarios, livros, emprestimos):
@@ -523,9 +527,9 @@ def main():
                 case "10":
                     alterar_usuario(usuarios)
                 case "11":
-                    excluir_cadastro(livros, emprestimos, "livro", "livro")
+                    aviso_menu = excluir_cadastro(livros, emprestimos, "livro", "livro")
                 case "12":
-                    excluir_cadastro(usuarios, emprestimos, "usuario", "usuário")
+                    aviso_menu = excluir_cadastro(usuarios, emprestimos, "usuario", "usuário")
                 case "13":
                     mostrar_matriz(usuarios, livros, emprestimos)
                 case "14":

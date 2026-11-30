@@ -145,29 +145,27 @@ def buscar_por_codigo(registros, codigo):
     return None
 
 
+def ler_cadastro_para_emprestimo(registros, rotulo):
+    """Procura um código cadastrado em até três tentativas."""
+    tentativas = 0
+    while tentativas < LIMITE_TENTATIVAS:
+        tentativas += 1
+        codigo = input(f"Código do {rotulo}: ").strip()
+        registro = buscar_por_codigo(registros, codigo)
+        if registro is not None:
+            return registro
+        print(f"Código de {rotulo} inválido ou não cadastrado. Tente novamente.")
+    raise LimiteDeTentativas
+
+
 def realizar_emprestimo(livros, usuarios, emprestimos):
-    """Registra a movimentação e atualiza disponibilidade e contador."""
-    usuario = buscar_por_codigo(usuarios, input("Código do usuário: ").strip())
-    if usuario is None:
-        print("Usuário não encontrado.")
-        return
-
-    livro = buscar_por_codigo(livros, input("Código do livro: ").strip())
-    if livro is None:
-        print("Livro não encontrado.")
-        return
+    """Registra a movimentação e devolve um aviso para o menu."""
+    usuario = ler_cadastro_para_emprestimo(usuarios, "usuário")
+    livro = ler_cadastro_para_emprestimo(livros, "livro")
     if livro["disponiveis"] == 0:
-        print("Nenhum exemplar disponível para empréstimo.")
-        return
+        return "Livro em falta: nenhum exemplar disponível para empréstimo."
 
-    try:
-        dias = int(input("Quantidade de dias do empréstimo: "))
-    except ValueError:
-        print("Digite um número inteiro para os dias.")
-        return
-    if dias <= 0:
-        print("A quantidade de dias precisa ser maior que zero.")
-        return
+    dias = ler_total_exemplares("Quantidade de dias do empréstimo: ")
 
     emprestimos.append({
         "usuario": usuario,
@@ -177,7 +175,7 @@ def realizar_emprestimo(livros, usuarios, emprestimos):
     })
     livro["disponiveis"] -= 1
     usuario["emprestimos"] += 1
-    print(f'Empréstimo registrado por {dias} dia(s).')
+    return f"Empréstimo registrado por {dias} dia(s)."
 
 
 def realizar_devolucao(emprestimos):
@@ -466,7 +464,7 @@ def main():
     livros = []
     usuarios = []
     emprestimos = []
-    operacao_cancelada = False
+    aviso_menu = ""
 
     while True:
         print("BIBLIOPY | MENU PRINCIPAL \n"
@@ -490,9 +488,9 @@ def main():
         "18 - Gerar relatório consolidado\n"
         "0 - Encerrar aplicação")
 
-        if operacao_cancelada:
-            print("Erro: três tentativas inválidas. Operação cancelada. Você voltou ao menu principal.")
-            operacao_cancelada = False
+        if aviso_menu:
+            print(aviso_menu)
+            aviso_menu = ""
 
         opcao = input("Qual das opções você deseja? ")
 
@@ -509,7 +507,7 @@ def main():
                     listar_usuarios(usuarios)
                     input("\nPressione Enter para voltar ao menu...")
                 case "5":
-                    realizar_emprestimo(livros, usuarios, emprestimos)
+                    aviso_menu = realizar_emprestimo(livros, usuarios, emprestimos)
                 case "6":
                     realizar_devolucao(emprestimos)
                 case "7":
@@ -542,7 +540,7 @@ def main():
                 case _:
                     print("Opção inválida. Escolha de 0 a 18.")
         except LimiteDeTentativas:
-            operacao_cancelada = True
+            aviso_menu = "Erro: três tentativas inválidas. Operação cancelada. Você voltou ao menu principal."
 
 
 if __name__ == "__main__":

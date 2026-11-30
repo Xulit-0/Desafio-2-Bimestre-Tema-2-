@@ -5,17 +5,38 @@ class LimiteDeTentativas(Exception):
     """Sinaliza ao menu que a operação deve ser cancelada."""
 
 
-def ler_texto_obrigatorio(pergunta):
-    """Pede novamente o mesmo campo até receber um texto preenchido."""
+def ler_texto_obrigatorio(pergunta, validar=None, aviso=""):
+    """Repete a leitura até preencher o campo e passar pela validação opcional."""
     tentativas = 0
     while tentativas < LIMITE_TENTATIVAS:
         tentativas += 1
         texto = input(pergunta).strip()
-        if texto:
+        if not texto:
+            print("Campo obrigatório. Preencha o campo e tente novamente.")
+        elif validar is not None and not validar(texto):
+            print(aviso)
+        else:
             return texto
-        print("Campo obrigatório. Preencha o campo e tente novamente.")
 
     raise LimiteDeTentativas
+
+
+def ler_nome_usuario(pergunta):
+    """Lê um nome preenchido e sem caracteres numéricos."""
+    return ler_texto_obrigatorio(
+        pergunta,
+        lambda nome: not any(caractere.isnumeric() for caractere in nome),
+        "Nome inválido: o nome completo não pode conter números. Tente novamente.",
+    )
+
+
+def ler_tipo_usuario(pergunta):
+    """Lê um dos três tipos permitidos, aceitando maiúsculas."""
+    return ler_texto_obrigatorio(
+        pergunta,
+        lambda tipo: tipo.lower() in TIPOS_USUARIO,
+        "Tipo inválido: digite estudante, professor ou funcionário. Tente novamente.",
+    ).lower()
 
 
 def ler_codigo_novo(registros, rotulo):
@@ -80,17 +101,14 @@ def cadastrar_usuario(usuarios):
 
     usuario = {
         "codigo": codigo,
-        "nome": ler_texto_obrigatorio("Nome completo: "),
-        "tipo": ler_texto_obrigatorio("Tipo (estudante, professor ou funcionário): ").lower(),
+        "nome": ler_nome_usuario("Nome completo: "),
+        "tipo": ler_tipo_usuario("Tipo (estudante, professor ou funcionário): "),
         "curso_setor": ler_texto_obrigatorio("Curso ou setor: "),
     }
 
-    if usuario["tipo"] not in TIPOS_USUARIO:
-        print("Escolha estudante, professor ou funcionário.")
-    else:
-        usuario["emprestimos"] = 0
-        usuarios.append(usuario)
-        print(f'{usuario["nome"]} foi cadastrado com sucesso.')
+    usuario["emprestimos"] = 0
+    usuarios.append(usuario)
+    print(f'{usuario["nome"]} foi cadastrado com sucesso.')
 
 
 def listar_livros(livros):
@@ -245,14 +263,11 @@ def alterar_usuario(usuarios):
         print("Usuário não encontrado.")
         return
 
-    nome = ler_texto_obrigatorio("Novo nome: ")
-    tipo = ler_texto_obrigatorio("Novo tipo (estudante, professor ou funcionário): ").lower()
+    nome = ler_nome_usuario("Novo nome: ")
+    tipo = ler_tipo_usuario("Novo tipo (estudante, professor ou funcionário): ")
     curso_setor = ler_texto_obrigatorio("Novo curso ou setor: ")
-    if tipo not in TIPOS_USUARIO:
-        print("Escolha estudante, professor ou funcionário.")
-    else:
-        usuario.update(nome=nome, tipo=tipo, curso_setor=curso_setor)
-        print("Usuário alterado.")
+    usuario.update(nome=nome, tipo=tipo, curso_setor=curso_setor)
+    print("Usuário alterado.")
 
 
 def excluir_cadastro(registros, emprestimos, campo, rotulo):
